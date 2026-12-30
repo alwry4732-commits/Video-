@@ -19,6 +19,8 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
       --border: #273558;
     }
     * { box-sizing: border-box; }
@@ -27,60 +29,155 @@
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 14px;
+      padding-bottom: 40px;
     }
-    .app { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    .app { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
     }
-    h1 { margin: 0 0 6px; font-size: 1.4rem; }
-    p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    p.sub, .sub { margin: 0; color: var(--muted); font-size: 0.86rem; }
+
+    /* التبويبات */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 6px;
+      background: rgba(255,255,255,0.18);
+    }
+    .format-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+    .format-badge.mp4 { border-color: rgba(34,197,94,0.5); color: #86efac; }
+    .format-badge.webm { border-color: rgba(245,158,11,0.5); color: #fde68a; }
+
+    .view { display: none; gap: 14px; }
+    .view.active { display: grid; }
+
     .dropzone {
       border: 2px dashed #3b5388;
       border-radius: 14px;
-      padding: 24px;
+      padding: 22px;
       text-align: center;
       background: rgba(56, 189, 248, 0.05);
       cursor: pointer;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-top: 12px;
     }
-    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
     input, select, button {
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--text);
       padding: 10px 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
+    input[type="range"] {
+      padding: 4px 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    button { cursor: pointer; }
     button.primary {
       background: linear-gradient(135deg, #0284c7, #22c55e);
       border: none;
       color: #fff;
       font-weight: 700;
-      cursor: pointer;
     }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    button.sm { padding: 6px 10px; font-size: 0.82rem; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* قائمة المقاطع والقص البصري */
     .clips { display: grid; gap: 10px; margin-top: 12px; }
     .clip {
       display: grid;
-      grid-template-columns: 1fr auto;
       gap: 10px;
-      align-items: center;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 12px;
+    }
+    .clip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .clip-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .trim-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(11, 16, 32, 0.45);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.15);
+    }
+    @media (max-width: 520px) {
+      .trim-box { grid-template-columns: 1fr; }
+    }
+
     .progress-wrap {
       height: 12px;
       background: var(--card-2);
@@ -94,107 +191,347 @@
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       transition: width 0.2s ease;
     }
-    video.preview { width: 100%; max-height: 420px; border-radius: 12px; background: #000; margin-top: 12px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    video.preview {
+      width: 100%;
+      max-height: 400px;
+      border-radius: 12px;
+      background: #000;
+      margin-top: 12px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+
+    /* حافظة التطبيق */
+    .vault-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .vault-list { display: grid; gap: 12px; margin-top: 12px; }
+    .vault-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .vault-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .checkbox-row input { width: 18px; height: 18px; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="card">
       <h1>دامج الفيديو الاحترافي (PWA)</h1>
-      <p class="sub">دمج وقص وإضافة انتقالات وشعار مائي محلياً داخل المتصفح دون رفع ملفاتك.</p>
+      <p class="sub">دمج وقص بصري وانتقالات وشعار مائي وحافظة محلية داخل جهازك دون رفع ملفاتك.</p>
+      <div id="formatBadge" class="format-badge">جاري فحص صيغ التصدير...</div>
     </div>
 
-    <div class="card">
-      <div class="dropzone" id="dropzone">
-        <strong>اسحب مقاطع الفيديو هنا أو اضغط للاختيار</strong>
-        <div class="sub" style="margin-top:6px;">يدعم MP4 / WebM — يُنصح بـ 720p و30 FPS على الجوال</div>
-        <input type="file" id="fileInput" accept="video/*" multiple hidden />
-      </div>
-      <div class="clips" id="clipsList"></div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabEditor">المونتاج والدمج</button>
+      <button type="button" class="tab-btn" id="tabVault">
+        حافظة التطبيق <span class="badge" id="vaultCount">0</span>
+      </button>
     </div>
 
-    <div class="card">
-      <strong>الإعدادات والقوالب والشعار المائي</strong>
-      <div class="grid">
-        <label>
-          قالب الأبعاد
-          <select id="aspectRatio">
-            <option value="9:16">9:16 (ريلز / تيك توك)</option>
-            <option value="1:1">1:1 (فيسبوك / إنستغرام)</option>
-            <option value="16:9">16:9 (يوتيوب)</option>
-            <option value="auto">أبعاد أول مقطع</option>
-          </select>
-        </label>
-        <label>
-          الدقة (الارتفاع)
-          <select id="targetHeight">
-            <option value="720" selected>720p (موصى به للجوال)</option>
-            <option value="480">480p (أسرع وأخف)</option>
-            <option value="1080">1080p</option>
-          </select>
-        </label>
-        <label>
-          الانتقال بين المقاطع
-          <select id="transitionType">
-            <option value="none">قطع مباشر</option>
-            <option value="fade">تلاشي أسود (Fade)</option>
-          </select>
-        </label>
-        <label>
-          مدة الانتقال (ثانية)
-          <select id="transitionSec">
-            <option value="0.5">0.5s</option>
-            <option value="1" selected>1.0s</option>
-          </select>
-        </label>
-        <label>
-          نص علوي / شعار نصي
-          <input type="text" id="overlayText" placeholder="مثال: الغاز النجوم والكواكب" />
-        </label>
-        <label>
-          شعار مائي (صورة PNG)
-          <input type="file" id="watermarkInput" accept="image/*" />
-        </label>
+    <!-- واجهة المونتاج والدمج -->
+    <div class="view active" id="editorView">
+      <div class="card">
+        <div class="dropzone" id="dropzone">
+          <strong>اضغط هنا لاختيار مقاطع الفيديو أو اسحبها</strong>
+          <div class="sub" style="margin-top:6px;">يدعم MP4 / WebM — يُنصح بدقة 720p على الجوال لأفضل سرعة</div>
+          <input type="file" id="fileInput" accept="video/*" multiple hidden />
+        </div>
+        <div class="clips" id="clipsList"></div>
       </div>
 
-      <div class="row">
-        <button class="primary" id="mergeBtn" disabled>بدء الدمج والتصدير</button>
-        <span id="statusText" class="sub">أضف مقطعاً واحداً على الأقل.</span>
+      <div class="card">
+        <h2>إعدادات الفيديو والقالب</h2>
+        <div class="grid">
+          <label>
+            قالب الأبعاد
+            <select id="aspectRatio">
+              <option value="9:16">9:16 (ريلز / تيك توك)</option>
+              <option value="1:1">1:1 (فيسبوك / إنستغرام)</option>
+              <option value="16:9">16:9 (يوتيوب)</option>
+              <option value="auto">أبعاد أول مقطع</option>
+            </select>
+          </label>
+          <label>
+            الدقة (الارتفاع)
+            <select id="targetHeight">
+              <option value="720" selected>720p (موصى به للجوال)</option>
+              <option value="480">480p (أسرع وأخف)</option>
+              <option value="1080">1080p</option>
+            </select>
+          </label>
+          <label>
+            الانتقال بين المقاطع
+            <select id="transitionType">
+              <option value="none">قطع مباشر</option>
+              <option value="fade">تلاشي أسود (Fade)</option>
+            </select>
+          </label>
+          <label>
+            مدة الانتقال (ثانية)
+            <select id="transitionSec">
+              <option value="0.5">0.5s</option>
+              <option value="1" selected>1.0s</option>
+            </select>
+          </label>
+          <label>
+            اسم المشروع / الفيديو
+            <input type="text" id="projectName" placeholder="مثال: فيديو_ترويجي" />
+          </label>
+          <label>
+            نص علوي على الفيديو
+            <input type="text" id="overlayText" placeholder="اختياري..." />
+          </label>
+        </div>
+
+        <h2 style="margin-top:18px;">إعدادات الشعار المائي</h2>
+        <div class="grid">
+          <label>
+            صورة الشعار (PNG)
+            <input type="file" id="watermarkInput" accept="image/*" />
+          </label>
+          <label>
+            مكان الشعار
+            <select id="wmPosition">
+              <option value="bottom-right" selected>أسفل اليمين</option>
+              <option value="bottom-left">أسفل اليسار</option>
+              <option value="top-right">أعلى اليمين</option>
+              <option value="top-left">أعلى اليسار</option>
+              <option value="center">في الوسط</option>
+            </select>
+          </label>
+          <label>
+            <span class="label-row"><span>حجم الشعار</span><strong id="wmSizeVal">18%</strong></span>
+            <input type="range" id="wmSize" min="8" max="45" value="18" />
+          </label>
+          <label>
+            <span class="label-row"><span>الشفافية</span><strong id="wmOpacityVal">75%</strong></span>
+            <input type="range" id="wmOpacity" min="15" max="100" value="75" />
+          </label>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="autoSaveVault" checked />
+          حفظ الفيديو تلقائياً في حافظة التطبيق بعد الدمج
+        </label>
+
+        <div class="row">
+          <button class="primary" id="mergeBtn" disabled>بدء الدمج والتصدير</button>
+          <span id="statusText" class="sub">أضف مقطعاً واحداً على الأقل.</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+        <video id="outputVideo" class="preview" controls playsinline style="display:none;"></video>
+        <div class="row" id="exportActions" style="display:none;">
+          <a id="downloadLink" download="merged-video.mp4">
+            <button type="button" class="primary">تحميل إلى الهاتف</button>
+          </a>
+          <button type="button" id="saveManualVaultBtn">حفظ في الحافظة</button>
+        </div>
       </div>
-      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <video id="outputVideo" class="preview" controls playsinline></video>
-      <div class="row">
-        <a id="downloadLink" download="merged-video.webm" style="display:none;">
-          <button type="button">تحميل الفيديو النهائي</button>
-        </a>
+    </div>
+
+    <!-- واجهة حافظة التطبيق -->
+    <div class="view" id="vaultView">
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2 style="margin:0;">حافظة التطبيق المحلية</h2>
+            <div class="sub" id="vaultStats">0 فيديو — 0 MB مستخدمة</div>
+          </div>
+          <button type="button" class="danger sm" id="clearVaultBtn">تفريغ الحافظة</button>
+        </div>
+
+        <video id="vaultPlayer" class="preview" controls playsinline style="display:none;"></video>
+        <div class="vault-list" id="vaultList"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const state = { clips: [], watermarkImg: null, isMerging: false };
+    // ========= 1. فحص دعم صيغ التصدير (MP4 أولاً ثم WebM) =========
+    function detectBestFormat() {
+      const candidates = [
+        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264/AAC)' },
+        { mime: 'video/mp4;codecs=h264,aac', ext: 'mp4', label: 'MP4 (H.264)' },
+        { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
+        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WebM (VP9)' },
+        { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WebM (VP8)' },
+        { mime: 'video/webm', ext: 'webm', label: 'WebM' }
+      ];
+      for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) {
+          return c;
+        }
+      }
+      return { mime: 'video/webm', ext: 'webm', label: 'WebM' };
+    }
+
+    const exportFormat = detectBestFormat();
+    const formatBadge = document.getElementById('formatBadge');
+    if (exportFormat.ext === 'mp4') {
+      formatBadge.classList.add('mp4');
+      formatBadge.textContent = `صيغة التصدير على جهازك: ${exportFormat.label} — متوافق مباشرة مع معظم التطبيقات`;
+    } else {
+      formatBadge.classList.add('webm');
+      formatBadge.textContent = `صيغة التصدير على جهازك: ${exportFormat.label} (متصفحك لا يدعم تسجيل MP4 مباشرة)`;
+    }
+
+    // ========= 2. قاعدة بيانات الحافظة المحلية (IndexedDB) =========
+    const DB_NAME = 'VideoMergerVaultDB';
+    const STORE_NAME = 'videos';
+
+    function openVaultDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToVault(record) {
+      const db = await openVaultDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllVaultItems() {
+      const db = await openVaultDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+          const items = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+          resolve(items);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteVaultItem(id) {
+      const db = await openVaultDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function clearVaultDB() {
+      const db = await openVaultDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // ========= 3. الحالة وعناصر الواجهة =========
+    const state = {
+      clips: [],
+      watermarkImg: null,
+      isMerging: false,
+      lastBlob: null,
+      lastFileName: '',
+      activeVaultUrl: null,
+      activeOutUrl: null
+    };
+
+    const tabEditor = document.getElementById('tabEditor');
+    const tabVault = document.getElementById('tabVault');
+    const editorView = document.getElementById('editorView');
+    const vaultView = document.getElementById('vaultView');
+    const vaultCount = document.getElementById('vaultCount');
+    const vaultStats = document.getElementById('vaultStats');
+    const vaultList = document.getElementById('vaultList');
+    const vaultPlayer = document.getElementById('vaultPlayer');
+    const clearVaultBtn = document.getElementById('clearVaultBtn');
+
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
     const watermarkInput = document.getElementById('watermarkInput');
+    const wmSize = document.getElementById('wmSize');
+    const wmSizeVal = document.getElementById('wmSizeVal');
+    const wmOpacity = document.getElementById('wmOpacity');
+    const wmOpacityVal = document.getElementById('wmOpacityVal');
     const clipsList = document.getElementById('clipsList');
     const mergeBtn = document.getElementById('mergeBtn');
     const statusText = document.getElementById('statusText');
     const progressBar = document.getElementById('progressBar');
     const outputVideo = document.getElementById('outputVideo');
+    const exportActions = document.getElementById('exportActions');
     const downloadLink = document.getElementById('downloadLink');
+    const saveManualVaultBtn = document.getElementById('saveManualVaultBtn');
 
+    wmSize.addEventListener('input', () => { wmSizeVal.textContent = wmSize.value + '%'; });
+    wmOpacity.addEventListener('input', () => { wmOpacityVal.textContent = wmOpacity.value + '%'; });
+
+    function switchTab(tab) {
+      const isEditor = tab === 'editor';
+      tabEditor.classList.toggle('active', isEditor);
+      tabVault.classList.toggle('active', !isEditor);
+      editorView.classList.toggle('active', isEditor);
+      vaultView.classList.toggle('active', !isEditor);
+      if (!isEditor) renderVault();
+    }
+    tabEditor.addEventListener('click', () => switchTab('editor'));
+    tabVault.addEventListener('click', () => switchTab('vault'));
+
+    // ========= 4. إضافة المقاطع والقص البصري =========
     dropzone.addEventListener('click', () => fileInput.click());
-    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); });
+    dropzone.addEventListener('dragover', (e) => e.preventDefault());
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
       addFiles(e.dataTransfer.files);
     });
-    fileInput.addEventListener('change', (e) => addFiles(e.target.files));
+    fileInput.addEventListener('change', (e) => {
+      addFiles(e.target.files);
+      fileInput.value = '';
+    });
 
     watermarkInput.addEventListener('change', (e) => {
       const f = e.target.files?.[0];
-      if (!f) return;
+      if (!f) { state.watermarkImg = null; return; }
       const img = new Image();
       img.onload = () => { state.watermarkImg = img; };
       img.src = URL.createObjectURL(f);
@@ -208,9 +545,9 @@
         tempVideo.src = url;
         tempVideo.muted = true;
         await new Promise((res) => { tempVideo.onloadedmetadata = res; });
-        const duration = Number.isFinite(tempVideo.duration) ? tempVideo.duration : 0;
+        const duration = Number.isFinite(tempVideo.duration) ? tempVideo.duration : 1;
         state.clips.push({
-          id: crypto.randomUUID(),
+          id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
           name: file.name,
           url,
           width: tempVideo.videoWidth || 1280,
@@ -223,26 +560,79 @@
       renderClips();
     }
 
+    function fmtSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${m}:${s}`;
+    }
+
     function renderClips() {
       clipsList.innerHTML = '';
       state.clips.forEach((clip, idx) => {
         const el = document.createElement('div');
         el.className = 'clip';
         el.innerHTML = `
-          <div>
-            <strong>${idx + 1}. ${clip.name}</strong>
-            <div class="sub">المدة: ${clip.duration.toFixed(1)}s | قص: ${clip.start.toFixed(1)}s → ${clip.end.toFixed(1)}s</div>
+          <div class="clip-head">
+            <div>
+              <strong>${idx + 1}. ${clip.name}</strong>
+              <div class="sub" id="dur-info-${clip.id}">
+                الأصلي: ${fmtSec(clip.duration)} | بعد القص: ${fmtSec(clip.end - clip.start)}
+              </div>
+            </div>
+            <div class="clip-actions">
+              <button type="button" class="sm" onclick="moveClip(${idx}, -1)">↑</button>
+              <button type="button" class="sm" onclick="moveClip(${idx}, 1)">↓</button>
+              <button type="button" class="sm danger" onclick="removeClip(${idx})">حذف</button>
+            </div>
           </div>
-          <div class="clip-actions">
-            <button type="button" onclick="moveClip(${idx}, -1)">↑</button>
-            <button type="button" onclick="moveClip(${idx}, 1)">↓</button>
-            <button type="button" onclick="trimClip(${idx})">قص</button>
-            <button type="button" onclick="removeClip(${idx})">حذف</button>
+          <div class="trim-box">
+            <label>
+              <span class="label-row"><span>بداية القص</span><strong id="start-lbl-${clip.id}">${fmtSec(clip.start)}</strong></span>
+              <input type="range" id="start-rng-${clip.id}" min="0" max="${clip.duration.toFixed(2)}" step="0.1" value="${clip.start.toFixed(2)}" />
+            </label>
+            <label>
+              <span class="label-row"><span>نهاية القص</span><strong id="end-lbl-${clip.id}">${fmtSec(clip.end)}</strong></span>
+              <input type="range" id="end-rng-${clip.id}" min="0" max="${clip.duration.toFixed(2)}" step="0.1" value="${clip.end.toFixed(2)}" />
+            </label>
           </div>
         `;
         clipsList.appendChild(el);
+
+        const startRng = el.querySelector(`#start-rng-${clip.id}`);
+        const endRng = el.querySelector(`#end-rng-${clip.id}`);
+        const startLbl = el.querySelector(`#start-lbl-${clip.id}`);
+        const endLbl = el.querySelector(`#end-lbl-${clip.id}`);
+        const durInfo = el.querySelector(`#dur-info-${clip.id}`);
+
+        startRng.addEventListener('input', () => {
+          let val = parseFloat(startRng.value);
+          if (val >= clip.end - 0.2) {
+            val = Math.max(0, clip.end - 0.2);
+            startRng.value = val.toFixed(2);
+          }
+          clip.start = val;
+          startLbl.textContent = fmtSec(clip.start);
+          durInfo.textContent = `الأصلي: ${fmtSec(clip.duration)} | بعد القص: ${fmtSec(clip.end - clip.start)}`;
+        });
+
+        endRng.addEventListener('input', () => {
+          let val = parseFloat(endRng.value);
+          if (val <= clip.start + 0.2) {
+            val = Math.min(clip.duration, clip.start + 0.2);
+            endRng.value = val.toFixed(2);
+          }
+          clip.end = val;
+          endLbl.textContent = fmtSec(clip.end);
+          durInfo.textContent = `الأصلي: ${fmtSec(clip.duration)} | بعد القص: ${fmtSec(clip.end - clip.start)}`;
+        });
       });
+
       mergeBtn.disabled = state.clips.length === 0 || state.isMerging;
+      if (state.clips.length > 0 && !state.isMerging) {
+        statusText.textContent = `جاهز لدمج ${state.clips.length} مقطع.`;
+      } else if (state.clips.length === 0) {
+        statusText.textContent = 'أضف مقطعاً واحداً على الأقل.';
+      }
     }
 
     window.moveClip = (idx, dir) => {
@@ -259,19 +649,7 @@
       renderClips();
     };
 
-    window.trimClip = (idx) => {
-      const clip = state.clips[idx];
-      const s = prompt('بداية القص بالثواني:', clip.start.toFixed(1));
-      if (s === null) return;
-      const e = prompt('نهاية القص بالثواني:', clip.end.toFixed(1));
-      if (e === null) return;
-      const start = Math.max(0, Math.min(parseFloat(s) || 0, clip.duration));
-      const end = Math.max(start + 0.2, Math.min(parseFloat(e) || clip.duration, clip.duration));
-      clip.start = start;
-      clip.end = end;
-      renderClips();
-    };
-
+    // ========= 5. حساب أبعاد الكانفاس وموضع الشعار =========
     function getCanvasSize(firstClip) {
       const h = parseInt(document.getElementById('targetHeight').value, 10) || 720;
       const ratio = document.getElementById('aspectRatio').value;
@@ -282,11 +660,35 @@
       return { width: w % 2 === 0 ? w : w + 1, height: h % 2 === 0 ? h : h + 1 };
     }
 
+    function drawWatermark(ctx, img, canvasW, canvasH) {
+      const sizePct = parseInt(wmSize.value, 10) / 100;
+      const opacity = parseInt(wmOpacity.value, 10) / 100;
+      const pos = document.getElementById('wmPosition').value;
+
+      const wmW = Math.round(canvasW * sizePct);
+      const wmH = Math.round(wmW * (img.height / (img.width || 1)));
+      const pad = Math.round(canvasW * 0.03);
+
+      let x = canvasW - wmW - pad;
+      let y = canvasH - wmH - pad;
+      if (pos === 'bottom-left') { x = pad; y = canvasH - wmH - pad; }
+      else if (pos === 'top-right') { x = canvasW - wmW - pad; y = pad; }
+      else if (pos === 'top-left') { x = pad; y = pad; }
+      else if (pos === 'center') { x = (canvasW - wmW) / 2; y = (canvasH - wmH) / 2; }
+
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(img, x, y, wmW, wmH);
+      ctx.restore();
+    }
+
+    // ========= 6. تنفيذ الدمج والتصدير =========
     mergeBtn.addEventListener('click', async () => {
       if (!state.clips.length || state.isMerging) return;
       state.isMerging = true;
       mergeBtn.disabled = true;
       progressBar.style.width = '0%';
+      exportActions.style.display = 'none';
 
       const { width, height } = getCanvasSize(state.clips[0]);
       const canvas = document.createElement('canvas');
@@ -295,6 +697,7 @@
       const ctx = canvas.getContext('2d');
 
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
       const dest = audioCtx.createMediaStreamDestination();
       const canvasStream = canvas.captureStream(30);
       const combinedStream = new MediaStream([
@@ -302,13 +705,12 @@
         ...dest.stream.getAudioTracks()
       ]);
 
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
-        ? 'video/webm;codecs=vp8,opus'
-        : 'video/webm';
-      const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2500000 });
+      const recorder = new MediaRecorder(combinedStream, {
+        mimeType: exportFormat.mime,
+        videoBitsPerSecond: 2500000
+      });
       const chunks = [];
       recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-
       const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
       recorder.start();
 
@@ -361,20 +763,16 @@
             }
 
             if (overlayText) {
-              ctx.font = `bold ${Math.round(height * 0.045)}px system-ui, sans-serif`;
+              ctx.font = `bold ${Math.round(height * 0.042)}px system-ui, sans-serif`;
               ctx.textAlign = 'center';
               ctx.fillStyle = 'rgba(0,0,0,0.55)';
-              ctx.fillRect(0, 16, width, Math.round(height * 0.075));
+              ctx.fillRect(0, 14, width, Math.round(height * 0.072));
               ctx.fillStyle = '#fff';
-              ctx.fillText(overlayText, width / 2, Math.round(height * 0.062));
+              ctx.fillText(overlayText, width / 2, Math.round(height * 0.06));
             }
 
             if (state.watermarkImg) {
-              const wmSize = Math.round(width * 0.16);
-              ctx.save();
-              ctx.globalAlpha = 0.75;
-              ctx.drawImage(state.watermarkImg, width - wmSize - 16, height - wmSize - 16, wmSize, wmSize);
-              ctx.restore();
+              drawWatermark(ctx, state.watermarkImg, width, height);
             }
 
             const currentElapsed = elapsedTotal + Math.min(clipDur, video.currentTime - clip.start);
@@ -396,16 +794,146 @@
       await stopped;
       audioCtx.close();
 
-      const blob = new Blob(chunks, { type: mimeType });
+      const blob = new Blob(chunks, { type: exportFormat.mime });
+      if (state.activeOutUrl) URL.revokeObjectURL(state.activeOutUrl);
       const outUrl = URL.createObjectURL(blob);
+      state.activeOutUrl = outUrl;
+      state.lastBlob = blob;
+
+      const rawName = document.getElementById('projectName').value.trim() || `فيديو_${new Date().toLocaleTimeString('ar-EG').replace(/[:\s]/g, '-')}`;
+      state.lastFileName = `${rawName}.${exportFormat.ext}`;
+
       outputVideo.src = outUrl;
+      outputVideo.style.display = 'block';
       downloadLink.href = outUrl;
-      downloadLink.style.display = 'inline-block';
+      downloadLink.download = state.lastFileName;
+      exportActions.style.display = 'flex';
       progressBar.style.width = '100%';
-      statusText.textContent = 'اكتمل الدمج بنجاح!';
+
+      if (document.getElementById('autoSaveVault').checked) {
+        try {
+          await saveCurrentToVault(rawName, blob);
+          statusText.textContent = `اكتمل الدمج وتم الحفظ تلقائياً في الحافظة (${exportFormat.ext.toUpperCase()})!`;
+          saveManualVaultBtn.style.display = 'none';
+        } catch (err) {
+          statusText.textContent = 'اكتمل الدمج، لكن تعذر الحفظ في الحافظة (تأكد من توفر مساحة).';
+          saveManualVaultBtn.style.display = 'inline-block';
+        }
+      } else {
+        statusText.textContent = `اكتمل الدمج بنجاح (${exportFormat.ext.toUpperCase()})!`;
+        saveManualVaultBtn.style.display = 'inline-block';
+      }
+
       state.isMerging = false;
       mergeBtn.disabled = false;
     });
+
+    async function saveCurrentToVault(title, blob) {
+      const record = {
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+        title,
+        ext: exportFormat.ext,
+        mime: exportFormat.mime,
+        size: blob.size,
+        createdAt: Date.now(),
+        blob
+      };
+      await saveToVault(record);
+      await updateVaultBadge();
+    }
+
+    saveManualVaultBtn.addEventListener('click', async () => {
+      if (!state.lastBlob) return;
+      const title = state.lastFileName.replace(/\.[^.]+$/, '');
+      await saveCurrentToVault(title, state.lastBlob);
+      saveManualVaultBtn.style.display = 'none';
+      statusText.textContent = 'تم حفظ الفيديو في حافظة التطبيق!';
+    });
+
+    // ========= 7. إدارة حافظة التطبيق =========
+    async function updateVaultBadge() {
+      const items = await getAllVaultItems();
+      vaultCount.textContent = items.length;
+      const totalMB = items.reduce((sum, i) => sum + (i.size || 0), 0) / (1024 * 1024);
+      vaultStats.textContent = `${items.length} فيديو — ${totalMB.toFixed(1)} MB مستخدمة`;
+      return items;
+    }
+
+    async function renderVault() {
+      const items = await updateVaultBadge();
+      vaultList.innerHTML = '';
+
+      if (!items.length) {
+        vaultPlayer.style.display = 'none';
+        vaultList.innerHTML = '<div class="empty-state">الحافظة فارغة حالياً. أي فيديو تدمجه سيُحفظ هنا تلقائياً لتشغيله أو تحميله لاحقاً.</div>';
+        return;
+      }
+
+      items.forEach((item) => {
+        const sizeMB = ((item.size || 0) / (1024 * 1024)).toFixed(2);
+        const dateStr = new Date(item.createdAt).toLocaleString('ar-EG');
+        const card = document.createElement('div');
+        card.className = 'vault-item';
+        card.innerHTML = `
+          <div class="vault-meta">
+            <div>
+              <strong>${item.title}.${item.ext}</strong>
+              <div class="sub">${sizeMB} MB • ${dateStr}</div>
+            </div>
+          </div>
+          <div class="clip-actions">
+            <button type="button" class="sm primary" data-act="play">تشغيل</button>
+            <button type="button" class="sm" data-act="download">تحميل</button>
+            <button type="button" class="sm" data-act="rename">إعادة تسمية</button>
+            <button type="button" class="sm danger" data-act="delete">حذف</button>
+          </div>
+        `;
+
+        card.querySelector('[data-act="play"]').addEventListener('click', () => {
+          if (state.activeVaultUrl) URL.revokeObjectURL(state.activeVaultUrl);
+          state.activeVaultUrl = URL.createObjectURL(item.blob);
+          vaultPlayer.src = state.activeVaultUrl;
+          vaultPlayer.style.display = 'block';
+          vaultPlayer.play();
+          vaultPlayer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        card.querySelector('[data-act="download"]').addEventListener('click', () => {
+          const url = URL.createObjectURL(item.blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${item.title}.${item.ext}`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        });
+
+        card.querySelector('[data-act="rename"]').addEventListener('click', async () => {
+          const newTitle = prompt('اكتب الاسم الجديد للفيديو:', item.title);
+          if (!newTitle || !newTitle.trim()) return;
+          item.title = newTitle.trim();
+          await saveToVault(item);
+          renderVault();
+        });
+
+        card.querySelector('[data-act="delete"]').addEventListener('click', async () => {
+          if (!confirm(`هل تريد حذف "${item.title}" من الحافظة؟`)) return;
+          await deleteVaultItem(item.id);
+          renderVault();
+        });
+
+        vaultList.appendChild(card);
+      });
+    }
+
+    clearVaultBtn.addEventListener('click', async () => {
+      if (!confirm('هل تريد حذف جميع الفيديوهات من حافظة التطبيق؟')) return;
+      await clearVaultDB();
+      vaultPlayer.pause();
+      vaultPlayer.style.display = 'none';
+      renderVault();
+    });
+
+    updateVaultBadge();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
