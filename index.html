@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دامج الفيديو الاحترافي</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دامج الفيديو" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --card-2: #192442;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #273558;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .dropzone {
+      border: 2px dashed #3b5388;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      background: rgba(56, 189, 248, 0.05);
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #22c55e);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .clips { display: grid; gap: 10px; margin-top: 12px; }
+    .clip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .clip-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .progress-wrap {
+      height: 12px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease;
+    }
+    video.preview { width: 100%; max-height: 420px; border-radius: 12px; background: #000; margin-top: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h1>دامج الفيديو الاحترافي (PWA)</h1>
+      <p class="sub">دمج وقص وإضافة انتقالات وشعار مائي محلياً داخل المتصفح دون رفع ملفاتك.</p>
+    </div>
+
+    <div class="card">
+      <div class="dropzone" id="dropzone">
+        <strong>اسحب مقاطع الفيديو هنا أو اضغط للاختيار</strong>
+        <div class="sub" style="margin-top:6px;">يدعم MP4 / WebM — يُنصح بـ 720p و30 FPS على الجوال</div>
+        <input type="file" id="fileInput" accept="video/*" multiple hidden />
+      </div>
+      <div class="clips" id="clipsList"></div>
+    </div>
+
+    <div class="card">
+      <strong>الإعدادات والقوالب والشعار المائي</strong>
+      <div class="grid">
+        <label>
+          قالب الأبعاد
+          <select id="aspectRatio">
+            <option value="9:16">9:16 (ريلز / تيك توك)</option>
+            <option value="1:1">1:1 (فيسبوك / إنستغرام)</option>
+            <option value="16:9">16:9 (يوتيوب)</option>
+            <option value="auto">أبعاد أول مقطع</option>
+          </select>
+        </label>
+        <label>
+          الدقة (الارتفاع)
+          <select id="targetHeight">
+            <option value="720" selected>720p (موصى به للجوال)</option>
+            <option value="480">480p (أسرع وأخف)</option>
+            <option value="1080">1080p</option>
+          </select>
+        </label>
+        <label>
+          الانتقال بين المقاطع
+          <select id="transitionType">
+            <option value="none">قطع مباشر</option>
+            <option value="fade">تلاشي أسود (Fade)</option>
+          </select>
+        </label>
+        <label>
+          مدة الانتقال (ثانية)
+          <select id="transitionSec">
+            <option value="0.5">0.5s</option>
+            <option value="1" selected>1.0s</option>
+          </select>
+        </label>
+        <label>
+          نص علوي / شعار نصي
+          <input type="text" id="overlayText" placeholder="مثال: الغاز النجوم والكواكب" />
+        </label>
+        <label>
+          شعار مائي (صورة PNG)
+          <input type="file" id="watermarkInput" accept="image/*" />
+        </label>
+      </div>
+
+      <div class="row">
+        <button class="primary" id="mergeBtn" disabled>بدء الدمج والتصدير</button>
+        <span id="statusText" class="sub">أضف مقطعاً واحداً على الأقل.</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <video id="outputVideo" class="preview" controls playsinline></video>
+      <div class="row">
+        <a id="downloadLink" download="merged-video.webm" style="display:none;">
+          <button type="button">تحميل الفيديو النهائي</button>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = { clips: [], watermarkImg: null, isMerging: false };
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const watermarkInput = document.getElementById('watermarkInput');
+    const clipsList = document.getElementById('clipsList');
+    const mergeBtn = document.getElementById('mergeBtn');
+    const statusText = document.getElementById('statusText');
+    const progressBar = document.getElementById('progressBar');
+    const outputVideo = document.getElementById('outputVideo');
+    const downloadLink = document.getElementById('downloadLink');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      addFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', (e) => addFiles(e.target.files));
+
+    watermarkInput.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => { state.watermarkImg = img; };
+      img.src = URL.createObjectURL(f);
+    });
+
+    async function addFiles(files) {
+      for (const file of files) {
+        if (!file.type.startsWith('video/')) continue;
+        const url = URL.createObjectURL(file);
+        const tempVideo = document.createElement('video');
+        tempVideo.src = url;
+        tempVideo.muted = true;
+        await new Promise((res) => { tempVideo.onloadedmetadata = res; });
+        const duration = Number.isFinite(tempVideo.duration) ? tempVideo.duration : 0;
+        state.clips.push({
+          id: crypto.randomUUID(),
+          name: file.name,
+          url,
+          width: tempVideo.videoWidth || 1280,
+          height: tempVideo.videoHeight || 720,
+          duration,
+          start: 0,
+          end: duration
+        });
+      }
+      renderClips();
+    }
+
+    function renderClips() {
+      clipsList.innerHTML = '';
+      state.clips.forEach((clip, idx) => {
+        const el = document.createElement('div');
+        el.className = 'clip';
+        el.innerHTML = `
+          <div>
+            <strong>${idx + 1}. ${clip.name}</strong>
+            <div class="sub">المدة: ${clip.duration.toFixed(1)}s | قص: ${clip.start.toFixed(1)}s → ${clip.end.toFixed(1)}s</div>
+          </div>
+          <div class="clip-actions">
+            <button type="button" onclick="moveClip(${idx}, -1)">↑</button>
+            <button type="button" onclick="moveClip(${idx}, 1)">↓</button>
+            <button type="button" onclick="trimClip(${idx})">قص</button>
+            <button type="button" onclick="removeClip(${idx})">حذف</button>
+          </div>
+        `;
+        clipsList.appendChild(el);
+      });
+      mergeBtn.disabled = state.clips.length === 0 || state.isMerging;
+    }
+
+    window.moveClip = (idx, dir) => {
+      const target = idx + dir;
+      if (target < 0 || target >= state.clips.length) return;
+      const [item] = state.clips.splice(idx, 1);
+      state.clips.splice(target, 0, item);
+      renderClips();
+    };
+
+    window.removeClip = (idx) => {
+      URL.revokeObjectURL(state.clips[idx].url);
+      state.clips.splice(idx, 1);
+      renderClips();
+    };
+
+    window.trimClip = (idx) => {
+      const clip = state.clips[idx];
+      const s = prompt('بداية القص بالثواني:', clip.start.toFixed(1));
+      if (s === null) return;
+      const e = prompt('نهاية القص بالثواني:', clip.end.toFixed(1));
+      if (e === null) return;
+      const start = Math.max(0, Math.min(parseFloat(s) || 0, clip.duration));
+      const end = Math.max(start + 0.2, Math.min(parseFloat(e) || clip.duration, clip.duration));
+      clip.start = start;
+      clip.end = end;
+      renderClips();
+    };
+
+    function getCanvasSize(firstClip) {
+      const h = parseInt(document.getElementById('targetHeight').value, 10) || 720;
+      const ratio = document.getElementById('aspectRatio').value;
+      let w = Math.round(h * (firstClip.width / (firstClip.height || 1)));
+      if (ratio === '9:16') w = Math.round(h * 9 / 16);
+      if (ratio === '1:1') w = h;
+      if (ratio === '16:9') w = Math.round(h * 16 / 9);
+      return { width: w % 2 === 0 ? w : w + 1, height: h % 2 === 0 ? h : h + 1 };
+    }
+
+    mergeBtn.addEventListener('click', async () => {
+      if (!state.clips.length || state.isMerging) return;
+      state.isMerging = true;
+      mergeBtn.disabled = true;
+      progressBar.style.width = '0%';
+
+      const { width, height } = getCanvasSize(state.clips[0]);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = audioCtx.createMediaStreamDestination();
+      const canvasStream = canvas.captureStream(30);
+      const combinedStream = new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...dest.stream.getAudioTracks()
+      ]);
+
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+        ? 'video/webm;codecs=vp8,opus'
+        : 'video/webm';
+      const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2500000 });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+
+      const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+      recorder.start();
+
+      const transitionType = document.getElementById('transitionType').value;
+      const transitionSec = parseFloat(document.getElementById('transitionSec').value) || 0;
+      const overlayText = document.getElementById('overlayText').value.trim();
+
+      const totalTrimmed = state.clips.reduce((acc, c) => acc + Math.max(0.2, c.end - c.start), 0);
+      let elapsedTotal = 0;
+
+      for (const clip of state.clips) {
+        const video = document.createElement('video');
+        video.src = clip.url;
+        video.playsInline = true;
+        video.muted = false;
+        await new Promise((res) => { video.onloadedmetadata = res; });
+
+        const srcNode = audioCtx.createMediaElementSource(video);
+        srcNode.connect(dest);
+
+        video.currentTime = clip.start;
+        await new Promise((res) => { video.onseeked = res; });
+        await video.play();
+
+        const clipDur = Math.max(0.2, clip.end - clip.start);
+        await new Promise((resolve) => {
+          function drawFrame() {
+            if (video.ended || video.currentTime >= clip.end) {
+              video.pause();
+              return resolve();
+            }
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, width, height);
+
+            const vw = video.videoWidth || width;
+            const vh = video.videoHeight || height;
+            const scale = Math.min(width / vw, height / vh);
+            const dw = vw * scale;
+            const dh = vh * scale;
+            ctx.drawImage(video, (width - dw) / 2, (height - dh) / 2, dw, dh);
+
+            if (transitionType === 'fade' && transitionSec > 0) {
+              const fromStart = video.currentTime - clip.start;
+              const toEnd = clip.end - video.currentTime;
+              const fadeRatio = Math.min(1, Math.min(fromStart, toEnd) / transitionSec);
+              if (fadeRatio < 1) {
+                ctx.fillStyle = `rgba(0,0,0,${1 - fadeRatio})`;
+                ctx.fillRect(0, 0, width, height);
+              }
+            }
+
+            if (overlayText) {
+              ctx.font = `bold ${Math.round(height * 0.045)}px system-ui, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.fillStyle = 'rgba(0,0,0,0.55)';
+              ctx.fillRect(0, 16, width, Math.round(height * 0.075));
+              ctx.fillStyle = '#fff';
+              ctx.fillText(overlayText, width / 2, Math.round(height * 0.062));
+            }
+
+            if (state.watermarkImg) {
+              const wmSize = Math.round(width * 0.16);
+              ctx.save();
+              ctx.globalAlpha = 0.75;
+              ctx.drawImage(state.watermarkImg, width - wmSize - 16, height - wmSize - 16, wmSize, wmSize);
+              ctx.restore();
+            }
+
+            const currentElapsed = elapsedTotal + Math.min(clipDur, video.currentTime - clip.start);
+            const pct = Math.min(99, Math.round((currentElapsed / totalTrimmed) * 100));
+            progressBar.style.width = pct + '%';
+            statusText.textContent = `جاري الدمج... ${pct}%`;
+
+            requestAnimationFrame(drawFrame);
+          }
+          requestAnimationFrame(drawFrame);
+        });
+
+        elapsedTotal += clipDur;
+        srcNode.disconnect();
+        video.src = '';
+      }
+
+      recorder.stop();
+      await stopped;
+      audioCtx.close();
+
+      const blob = new Blob(chunks, { type: mimeType });
+      const outUrl = URL.createObjectURL(blob);
+      outputVideo.src = outUrl;
+      downloadLink.href = outUrl;
+      downloadLink.style.display = 'inline-block';
+      progressBar.style.width = '100%';
+      statusText.textContent = 'اكتمل الدمج بنجاح!';
+      state.isMerging = false;
+      mergeBtn.disabled = false;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('فشل تسجيل Service Worker:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
